@@ -1,0 +1,254 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private player progression, currency, deck, unlocked roster, and match record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "goldenNectar": { "type": "number" },
+        "unlockedUnits": { "type": "object" },
+        "equippedDeck": { "type": "array" },
+        "unlockedHeroes": { "type": "array" },
+        "equippedHero": { "type": "string", "enum": ["jm", "raizel", "mikmik"] },
+        "equippedPet": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "unlockedTraits": { "type": "object" },
+        "equippedTrait": { "type": "string", "maxLength": 40 },
+        "seasonMaxStage": { "type": "number" },
+        "seasonCutsceneSeen": { "type": "boolean" },
+        "seasonFirstClears": { "type": "array" },
+        "crownRelicUnlocked": { "type": "boolean" },
+        "unitAscensions": { "type": "object" },
+        "permanentTraitLevels": { "type": "object" },
+        "wins": { "type": "number" },
+        "losses": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "goldenNectar",
+        "unlockedUnits",
+        "equippedDeck",
+        "unlockedHeroes",
+        "equippedHero",
+        "equippedPet",
+        "unlockedTraits",
+        "equippedTrait",
+        "wins",
+        "losses",
+        "updatedAt"
+      ]
+    },
+    "OnlinePresence": {
+      "title": "OnlinePresence",
+      "description": "Public-safe live online presence for active players in lobby or battle.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "status": { "type": "string", "enum": ["lobby", "in_match", "away"] },
+        "heroId": { "type": "string", "enum": ["jm", "raizel", "mikmik"] },
+        "petId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "traitId": { "type": "string", "maxLength": 40 },
+        "deck": { "type": "array" },
+        "wins": { "type": "number" },
+        "losses": { "type": "number" },
+        "mapId": { "type": "string", "enum": ["sunlit_meadow", "twilight_cavern", "magma_forge", "frost_glacier", "astral_sanctuary"] },
+        "lastActiveAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "status",
+        "heroId",
+        "petId",
+        "traitId",
+        "deck",
+        "wins",
+        "losses",
+        "mapId",
+        "lastActiveAt"
+      ]
+    },
+    "BattleInvite": {
+      "title": "BattleInvite",
+      "description": "Real-time PvP duel challenge sent between two online players.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "fromHeroId": { "type": "string", "enum": ["jm", "raizel", "mikmik"] },
+        "fromPetId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "fromTraitId": { "type": "string", "maxLength": 40 },
+        "fromDeck": { "type": "array" },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "mapId": { "type": "string", "enum": ["sunlit_meadow", "twilight_cavern", "magma_forge", "frost_glacier", "astral_sanctuary"] },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "cancelled"] },
+        "matchId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fromUid",
+        "fromName",
+        "fromHeroId",
+        "fromPetId",
+        "fromTraitId",
+        "fromDeck",
+        "toUid",
+        "toName",
+        "mapId",
+        "status",
+        "matchId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DuelPadState": {
+      "title": "DuelPadState",
+      "description": "Stand-in duel pad occupancy state for 2-player center plaza matchmaking.",
+      "type": "object",
+      "properties": {
+        "padId": { "type": "string", "enum": ["pad_1", "pad_2"] },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "heroId": { "type": "string", "enum": ["jm", "raizel", "mikmik"] },
+        "petId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "traitId": { "type": "string", "maxLength": 40 },
+        "deck": { "type": "array" },
+        "unitStars": { "type": "object" },
+        "matchId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "padId",
+        "uid",
+        "displayName",
+        "heroId",
+        "petId",
+        "traitId",
+        "deck",
+        "unitStars",
+        "matchId",
+        "updatedAt"
+      ]
+    },
+    "MultiplayerMatch": {
+      "title": "MultiplayerMatch",
+      "description": "Active or pre-match prep 1v1 PvP match room between host and guest.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "guestUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "guestName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "hostHeroId": { "type": "string", "enum": ["jm", "raizel", "mikmik"] },
+        "guestHeroId": { "type": "string", "enum": ["jm", "raizel", "mikmik"] },
+        "hostPetId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "guestPetId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "hostTraitId": { "type": "string", "maxLength": 40 },
+        "guestTraitId": { "type": "string", "maxLength": 40 },
+        "hostDeck": { "type": "array" },
+        "guestDeck": { "type": "array" },
+        "hostUnitStars": { "type": "object" },
+        "guestUnitStars": { "type": "object" },
+        "hostReady": { "type": "boolean" },
+        "guestReady": { "type": "boolean" },
+        "mapId": { "type": "string", "enum": ["sunlit_meadow", "twilight_cavern", "magma_forge", "frost_glacier", "astral_sanctuary"] },
+        "status": { "type": "string", "enum": ["prep", "active", "finished", "aborted"] },
+        "winnerUid": { "type": "string", "maxLength": 128 },
+        "hostHp": { "type": "number" },
+        "guestHp": { "type": "number" },
+        "hostHeroX": { "type": "number" },
+        "hostHeroZ": { "type": "number" },
+        "guestHeroX": { "type": "number" },
+        "guestHeroZ": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "hostUid",
+        "guestUid",
+        "hostName",
+        "guestName",
+        "hostHeroId",
+        "guestHeroId",
+        "hostPetId",
+        "guestPetId",
+        "hostTraitId",
+        "guestTraitId",
+        "hostDeck",
+        "guestDeck",
+        "hostUnitStars",
+        "guestUnitStars",
+        "mapId",
+        "status",
+        "winnerUid",
+        "hostHp",
+        "guestHp",
+        "hostHeroX",
+        "hostHeroZ",
+        "guestHeroX",
+        "guestHeroZ",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchActionEvent": {
+      "title": "MatchActionEvent",
+      "description": "Idempotent player gameplay action streamed inside a multiplayer match.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "enum": ["place", "upgrade", "upgrade_hp", "upgrade_speed", "buy_trait", "sell", "priority", "ability", "upgrade_all"] },
+        "unitId": { "type": "number" },
+        "clientTowerId": { "type": "string", "maxLength": 64 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "priority": { "type": "string", "enum": ["FIRST", "STRONG", "CLOSE", "AIR_SUB"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "senderUid",
+        "action",
+        "unitId",
+        "clientTowerId",
+        "x",
+        "y",
+        "priority",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile containing PII (email) and persistent player progression."
+    },
+    "/presence/{userId}": {
+      "schema": { "$ref": "#/entities/OnlinePresence" },
+      "description": "Public-safe live online player status and loadout for lobby matchmaking."
+    },
+    "/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/BattleInvite" },
+      "description": "Real-time PvP battle invitations between signed-in online players."
+    },
+    "/duelPads/{padId}": {
+      "schema": { "$ref": "#/entities/DuelPadState" },
+      "description": "Center hub stand-in duel pad occupancy (pad_1 and pad_2) for instant 2P prep pairing."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MultiplayerMatch" },
+      "description": "Active or prep 1v1 multiplayer match state and hero coordinates."
+    },
+    "/matches/{matchId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/MatchActionEvent" },
+      "description": "Subcollection of unit placement, upgrade, sell, and hero ability events for a match."
+    }
+  }
+}

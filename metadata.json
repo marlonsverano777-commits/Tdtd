@@ -1,0 +1,6 @@
+{
+  "name": "Verdant Clash 3D v16",
+  "description": "4K brick-style 3D tower defense arena with Season 1 story campaign, Duel Pad matchmaking, unlimited Sandbox, standalone Sanctuary Gacha World, Firebase Google Sign-In, real-time 1v1 multiplayer, and 45 unique units across 5 biomes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

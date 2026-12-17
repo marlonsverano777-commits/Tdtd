@@ -1,0 +1,508 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'marlonsverano777@gmail.com' ||
+        request.auth.token.email == 'sullenshades@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidMapId(mId) {
+      return mId in [
+        'sunlit_meadow',
+        'twilight_cavern',
+        'magma_forge',
+        'frost_glacier',
+        'astral_sanctuary'
+      ];
+    }
+
+    // Pillar 2 & 5: Validation Blueprints matching firebase-blueprint.json
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'goldenNectar', 'unlockedUnits',
+        'equippedDeck', 'unlockedHeroes', 'equippedHero', 'equippedPet',
+        'unlockedTraits', 'equippedTrait', 'wins', 'losses', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'goldenNectar', 'unlockedUnits',
+        'equippedDeck', 'unlockedHeroes', 'equippedHero', 'equippedPet',
+        'unlockedTraits', 'equippedTrait', 'seasonMaxStage',
+        'seasonCutsceneSeen', 'seasonFirstClears', 'crownRelicUnlocked',
+        'unitAscensions', 'permanentTraitLevels', 'wins', 'losses', 'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.uid == userId &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32 &&
+      data.goldenNectar is int && data.goldenNectar >= 0 && data.goldenNectar <= 10000000 &&
+      data.unlockedUnits is map && data.unlockedUnits.size() <= 50 &&
+      data.equippedDeck is list && data.equippedDeck.size() == 6 &&
+      data.equippedDeck[0] is int &&
+      data.unlockedHeroes is list && data.unlockedHeroes.size() >= 1 && data.unlockedHeroes.size() <= 3 &&
+      data.unlockedHeroes[0] is string &&
+      data.equippedHero in ['jm', 'raizel', 'mikmik'] &&
+      data.equippedPet is string && data.equippedPet.size() >= 1 && data.equippedPet.size() <= 40 &&
+      data.unlockedTraits is map && data.unlockedTraits.size() <= 20 &&
+      data.equippedTrait is string && data.equippedTrait.size() <= 40 &&
+      (!('seasonMaxStage' in data) || (data.seasonMaxStage is int && data.seasonMaxStage >= 1 && data.seasonMaxStage <= 6)) &&
+      (!('seasonCutsceneSeen' in data) || data.seasonCutsceneSeen is bool) &&
+      (!('seasonFirstClears' in data) || (data.seasonFirstClears is list && data.seasonFirstClears.size() <= 6)) &&
+      (!('crownRelicUnlocked' in data) || data.crownRelicUnlocked is bool) &&
+      (!('unitAscensions' in data) || (data.unitAscensions is map && data.unitAscensions.size() <= 50)) &&
+      (!('permanentTraitLevels' in data) || (data.permanentTraitLevels is map && data.permanentTraitLevels.size() <= 10)) &&
+      data.wins is int && data.wins >= 0 && data.wins <= 1000000 &&
+      data.losses is int && data.losses >= 0 && data.losses <= 1000000 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPresence(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'status', 'heroId', 'petId',
+        'traitId', 'deck', 'wins', 'losses', 'mapId', 'lastActiveAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'displayName', 'status', 'heroId', 'petId',
+        'traitId', 'deck', 'wins', 'losses', 'mapId', 'lastActiveAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.uid == userId &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32 &&
+      data.status in ['lobby', 'in_match', 'away'] &&
+      data.heroId in ['jm', 'raizel', 'mikmik'] &&
+      data.petId is string && data.petId.size() >= 1 && data.petId.size() <= 40 &&
+      data.traitId is string && data.traitId.size() <= 40 &&
+      data.deck is list && data.deck.size() == 6 &&
+      data.deck[0] is int &&
+      data.wins is int && data.wins >= 0 && data.wins <= 1000000 &&
+      data.losses is int && data.losses >= 0 && data.losses <= 1000000 &&
+      isValidMapId(data.mapId) &&
+      data.lastActiveAt is timestamp;
+    }
+
+    function isValidInvite(data) {
+      return data.keys().hasAll([
+        'fromUid', 'fromName', 'fromHeroId', 'fromPetId', 'fromTraitId', 'fromDeck',
+        'toUid', 'toName', 'mapId', 'status', 'matchId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'fromUid', 'fromName', 'fromHeroId', 'fromPetId', 'fromTraitId', 'fromDeck',
+        'toUid', 'toName', 'mapId', 'status', 'matchId', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.fromUid) &&
+      isValidId(data.toUid) &&
+      data.fromName is string && data.fromName.size() >= 1 && data.fromName.size() <= 32 &&
+      data.fromHeroId in ['jm', 'raizel', 'mikmik'] &&
+      data.fromPetId is string && data.fromPetId.size() >= 1 && data.fromPetId.size() <= 40 &&
+      data.fromTraitId is string && data.fromTraitId.size() <= 40 &&
+      data.fromDeck is list && data.fromDeck.size() == 6 &&
+      data.fromDeck[0] is int &&
+      data.toName is string && data.toName.size() >= 1 && data.toName.size() <= 32 &&
+      isValidMapId(data.mapId) &&
+      data.status in ['pending', 'accepted', 'declined', 'cancelled'] &&
+      data.matchId is string && data.matchId.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDuelPad(data, padId) {
+      return data.keys().hasAll([
+        'padId', 'uid', 'displayName', 'heroId', 'petId',
+        'traitId', 'deck', 'unitStars', 'matchId', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'padId', 'uid', 'displayName', 'heroId', 'petId',
+        'traitId', 'deck', 'unitStars', 'matchId', 'updatedAt'
+      ]) &&
+      data.padId in ['pad_1', 'pad_2'] &&
+      data.padId == padId &&
+      isValidId(data.uid) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32 &&
+      data.heroId in ['jm', 'raizel', 'mikmik'] &&
+      data.petId is string && data.petId.size() >= 1 && data.petId.size() <= 40 &&
+      data.traitId is string && data.traitId.size() <= 40 &&
+      data.deck is list && data.deck.size() == 6 && data.deck[0] is int &&
+      data.unitStars is map && data.unitStars.size() <= 50 &&
+      data.matchId is string && data.matchId.size() <= 128 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMatch(data) {
+      return data.keys().hasAll([
+        'hostUid', 'guestUid', 'hostName', 'guestName',
+        'hostHeroId', 'guestHeroId', 'hostPetId', 'guestPetId',
+        'hostTraitId', 'guestTraitId', 'hostDeck', 'guestDeck',
+        'hostUnitStars', 'guestUnitStars', 'mapId', 'status', 'winnerUid',
+        'hostHp', 'guestHp', 'hostHeroX', 'hostHeroZ', 'guestHeroX', 'guestHeroZ',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'hostUid', 'guestUid', 'hostName', 'guestName',
+        'hostHeroId', 'guestHeroId', 'hostPetId', 'guestPetId',
+        'hostTraitId', 'guestTraitId', 'hostDeck', 'guestDeck',
+        'hostUnitStars', 'guestUnitStars', 'hostReady', 'guestReady',
+        'mapId', 'status', 'winnerUid',
+        'hostHp', 'guestHp', 'hostHeroX', 'hostHeroZ', 'guestHeroX', 'guestHeroZ',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.hostUid) &&
+      isValidId(data.guestUid) &&
+      data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 32 &&
+      data.guestName is string && data.guestName.size() >= 1 && data.guestName.size() <= 32 &&
+      data.hostHeroId in ['jm', 'raizel', 'mikmik'] &&
+      data.guestHeroId in ['jm', 'raizel', 'mikmik'] &&
+      data.hostPetId is string && data.hostPetId.size() >= 1 && data.hostPetId.size() <= 40 &&
+      data.guestPetId is string && data.guestPetId.size() >= 1 && data.guestPetId.size() <= 40 &&
+      data.hostTraitId is string && data.hostTraitId.size() <= 40 &&
+      data.guestTraitId is string && data.guestTraitId.size() <= 40 &&
+      data.hostDeck is list && data.hostDeck.size() == 6 && data.hostDeck[0] is int &&
+      data.guestDeck is list && data.guestDeck.size() == 6 && data.guestDeck[0] is int &&
+      data.hostUnitStars is map && data.hostUnitStars.size() <= 50 &&
+      data.guestUnitStars is map && data.guestUnitStars.size() <= 50 &&
+      (!('hostReady' in data) || data.hostReady is bool) &&
+      (!('guestReady' in data) || data.guestReady is bool) &&
+      isValidMapId(data.mapId) &&
+      data.status in ['prep', 'active', 'finished', 'aborted'] &&
+      data.winnerUid is string && data.winnerUid.size() <= 128 &&
+      data.hostHp is number && data.hostHp >= 0 && data.hostHp <= 10000 &&
+      data.guestHp is number && data.guestHp >= 0 && data.guestHp <= 10000 &&
+      data.hostHeroX is number && data.hostHeroX >= -45 && data.hostHeroX <= 45 &&
+      data.hostHeroZ is number && data.hostHeroZ >= -45 && data.hostHeroZ <= 45 &&
+      data.guestHeroX is number && data.guestHeroX >= -45 && data.guestHeroX <= 45 &&
+      data.guestHeroZ is number && data.guestHeroZ >= -45 && data.guestHeroZ <= 45 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMatchEvent(data) {
+      return data.keys().hasAll([
+        'senderUid', 'action', 'unitId', 'clientTowerId', 'x', 'y', 'priority', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'senderUid', 'action', 'unitId', 'clientTowerId', 'x', 'y', 'priority', 'createdAt'
+      ]) &&
+      isValidId(data.senderUid) &&
+      data.action in [
+        'place', 'upgrade', 'upgrade_hp', 'upgrade_speed', 'buy_trait',
+        'sell', 'priority', 'ability', 'upgrade_all'
+      ] &&
+      data.unitId is int && data.unitId >= 0 && data.unitId <= 100 &&
+      data.clientTowerId is string && data.clientTowerId.size() <= 64 &&
+      data.x is number && data.x >= 0 && data.x <= 2000 &&
+      data.y is number && data.y >= 0 && data.y <= 1200 &&
+      data.priority in ['FIRST', 'STRONG', 'CLOSE', 'AIR_SUB'] &&
+      data.createdAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow write: if false;
+    }
+
+    // Pillar 6: PII Isolation on /users/{userId}
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && existing().uid == request.auth.uid);
+      allow create: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'goldenNectar', 'unlockedUnits', 'equippedDeck',
+              'unlockedHeroes', 'equippedHero', 'equippedPet',
+              'unlockedTraits', 'equippedTrait', 'seasonMaxStage',
+              'seasonCutsceneSeen', 'seasonFirstClears', 'crownRelicUnlocked',
+              'unitAscensions', 'permanentTraitLevels',
+              'wins', 'losses', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Public-safe Live Online Presence (zero PII)
+    match /presence/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser();
+      allow list: if isVerifiedUser() &&
+        request.query.limit <= 30 &&
+        (existing().status == 'lobby' || existing().status == 'in_match');
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidPresence(incoming(), userId) &&
+        incoming().lastActiveAt == request.time;
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidPresence(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().lastActiveAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'status', 'heroId', 'petId', 'traitId',
+          'deck', 'wins', 'losses', 'mapId', 'lastActiveAt'
+        ]);
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // Center Plaza Duel Pad Boxes (pad_1 and pad_2, zero PII)
+    match /duelPads/{padId} {
+      allow get: if isValidId(padId) &&
+        padId in ['pad_1', 'pad_2'] &&
+        isVerifiedUser();
+      allow list: if isAdmin();
+      allow create: if isValidId(padId) &&
+        padId in ['pad_1', 'pad_2'] &&
+        isVerifiedUser() &&
+        isValidDuelPad(incoming(), padId) &&
+        incoming().uid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(padId) &&
+        padId in ['pad_1', 'pad_2'] &&
+        isVerifiedUser() &&
+        isValidDuelPad(incoming(), padId) &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().uid == request.auth.uid &&
+            (
+              existing().uid == request.auth.uid ||
+              existing().updatedAt + duration.value(120, 's') < request.time
+            )
+          ) ||
+          (
+            existing().matchId == '' &&
+            isValidId(incoming().matchId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['matchId', 'updatedAt']) &&
+            existsAfter(/databases/$(database)/documents/matches/$(incoming().matchId))
+          )
+        );
+      allow delete: if isValidId(padId) &&
+        padId in ['pad_1', 'pad_2'] &&
+        isVerifiedUser() &&
+        (existing().uid == request.auth.uid || isAdmin());
+    }
+
+    // Real-time PvP Invites (Pillar 7 Atomicity & Pillar 8 Query Enforcer)
+    match /invites/{inviteId} {
+      allow get: if isValidId(inviteId) && isVerifiedUser() && (
+        existing().fromUid == request.auth.uid ||
+        existing().toUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isVerifiedUser() && (
+        existing().fromUid == request.auth.uid ||
+        existing().toUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(inviteId) &&
+        isVerifiedUser() &&
+        isValidInvite(incoming()) &&
+        incoming().fromUid == request.auth.uid &&
+        incoming().fromUid != incoming().toUid &&
+        incoming().status == 'pending' &&
+        incoming().matchId == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(inviteId) &&
+        isVerifiedUser() &&
+        isValidInvite(incoming()) &&
+        existing().status == 'pending' &&
+        incoming().fromUid == existing().fromUid &&
+        incoming().toUid == existing().toUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().toUid == request.auth.uid &&
+            incoming().status == 'accepted' &&
+            isValidId(incoming().matchId) &&
+            existsAfter(/databases/$(database)/documents/matches/$(incoming().matchId)) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'matchId', 'updatedAt'])
+          ) ||
+          (
+            existing().toUid == request.auth.uid &&
+            incoming().status == 'declined' &&
+            incoming().matchId == existing().matchId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          (
+            existing().fromUid == request.auth.uid &&
+            incoming().status == 'cancelled' &&
+            incoming().matchId == existing().matchId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(inviteId) && (
+        isAdmin() ||
+        (isVerifiedUser() && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid))
+      );
+    }
+
+    // Multiplayer Match Rooms (Pillar 4 Tiers + Pillar 6 Terminal Locking)
+    match /matches/{matchId} {
+      allow get: if isValidId(matchId) && isVerifiedUser() && (
+        existing().hostUid == request.auth.uid ||
+        existing().guestUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isVerifiedUser() && (
+        existing().hostUid == request.auth.uid ||
+        existing().guestUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(matchId) &&
+        isVerifiedUser() &&
+        isValidMatch(incoming()) &&
+        incoming().hostUid != incoming().guestUid &&
+        incoming().winnerUid == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            incoming().status == 'active' &&
+            incoming().guestUid == request.auth.uid &&
+            exists(/databases/$(database)/documents/invites/$(matchId)) &&
+            get(/databases/$(database)/documents/invites/$(matchId)).data.toUid == request.auth.uid &&
+            get(/databases/$(database)/documents/invites/$(matchId)).data.fromUid == incoming().hostUid &&
+            get(/databases/$(database)/documents/invites/$(matchId)).data.status == 'pending'
+          ) ||
+          (
+            incoming().status == 'prep' &&
+            (incoming().hostUid == request.auth.uid || incoming().guestUid == request.auth.uid) &&
+            incoming().hostReady == false &&
+            incoming().guestReady == false &&
+            exists(/databases/$(database)/documents/duelPads/pad_1) &&
+            exists(/databases/$(database)/documents/duelPads/pad_2) &&
+            getAfter(/databases/$(database)/documents/duelPads/pad_1).data.matchId == matchId &&
+            getAfter(/databases/$(database)/documents/duelPads/pad_2).data.matchId == matchId
+          )
+        );
+      allow update: if isValidId(matchId) &&
+        isVerifiedUser() &&
+        isValidMatch(incoming()) &&
+        incoming().hostUid == existing().hostUid &&
+        incoming().guestUid == existing().guestUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            existing().status == 'prep' &&
+            (
+              (incoming().status == 'prep' && incoming().winnerUid == '') ||
+              (incoming().status == 'active' && incoming().hostReady == true && incoming().guestReady == true && incoming().winnerUid == '') ||
+              (incoming().status == 'aborted' && (incoming().winnerUid == '' || incoming().winnerUid == existing().hostUid || incoming().winnerUid == existing().guestUid))
+            ) &&
+            (
+              isAdmin() ||
+              (
+                existing().hostUid == request.auth.uid &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'mapId', 'hostDeck', 'hostUnitStars', 'hostReady', 'status', 'winnerUid', 'updatedAt'
+                ])
+              ) ||
+              (
+                existing().guestUid == request.auth.uid &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'guestDeck', 'guestUnitStars', 'guestReady', 'status', 'winnerUid', 'updatedAt'
+                ])
+              )
+            )
+          ) ||
+          (
+            existing().status == 'active' &&
+            (
+              (incoming().status == 'active' && incoming().winnerUid == '') ||
+              (incoming().status in ['finished', 'aborted'] && (incoming().winnerUid == existing().hostUid || incoming().winnerUid == existing().guestUid))
+            ) &&
+            (
+              isAdmin() ||
+              (
+                existing().hostUid == request.auth.uid &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'hostHeroX', 'hostHeroZ', 'hostHp', 'guestHp', 'status', 'winnerUid', 'updatedAt'
+                ])
+              ) ||
+              (
+                existing().guestUid == request.auth.uid &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'guestHeroX', 'guestHeroZ', 'status', 'winnerUid', 'updatedAt'
+                ])
+              )
+            )
+          )
+        );
+      allow delete: if isValidId(matchId) && isAdmin();
+
+      // Pillar 1: Master Gate Subcollection for Match Gameplay Actions
+      match /events/{eventId} {
+        allow get: if isValidId(matchId) &&
+          isValidId(eventId) &&
+          isVerifiedUser() && (
+            get(/databases/$(database)/documents/matches/$(matchId)).data.hostUid == request.auth.uid ||
+            get(/databases/$(database)/documents/matches/$(matchId)).data.guestUid == request.auth.uid
+          );
+        allow list: if isValidId(matchId) &&
+          isVerifiedUser() && (
+            get(/databases/$(database)/documents/matches/$(matchId)).data.hostUid == request.auth.uid ||
+            get(/databases/$(database)/documents/matches/$(matchId)).data.guestUid == request.auth.uid
+          );
+        allow create: if isValidId(matchId) &&
+          isValidId(eventId) &&
+          isVerifiedUser() &&
+          isValidMatchEvent(incoming()) &&
+          incoming().senderUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          get(/databases/$(database)/documents/matches/$(matchId)).data.status == 'active' && (
+            get(/databases/$(database)/documents/matches/$(matchId)).data.hostUid == request.auth.uid ||
+            get(/databases/$(database)/documents/matches/$(matchId)).data.guestUid == request.auth.uid
+          );
+        allow update, delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,708 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Typography */
+    --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    /* Core Dark Frosted HUD & Sanctuary Surface Tokens (zero WebGL-stalling backdrop-filter) */
+    --bg-canvas: #0b1120;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+
+    --surface-hud: rgba(15, 23, 42, 0.88);
+    --surface-panel: rgba(11, 17, 32, 0.92);
+    --surface-subpanel: rgba(15, 23, 42, 0.95);
+    --surface-card: rgba(17, 25, 44, 0.95);
+    --surface-dock: rgba(17, 24, 39, 0.90);
+    --surface-overlay: rgba(2, 6, 23, 0.68);
+    --surface-cutscene: rgba(7, 11, 22, 0.94);
+
+    /* Borders & Ink Outlines */
+    --gtd-ink: #0f172a;
+    --gtd-stud-base: #d8dee9;
+    --gtd-stud-dot: rgba(15, 23, 42, 0.14);
+    --gtd-stud-hi: rgba(255, 255, 255, 0.68);
+    --gtd-pit-bg: #151b28;
+    --gtd-card-dark: #1d2638;
+    --gtd-green: #22c55e;
+    --gtd-green-deep: #15803d;
+    --gtd-red: #ef4444;
+    --gtd-red-deep: #991b1b;
+
+    --border-subtle: rgba(15, 23, 42, 0.92);
+    --border-strong: #0f172a;
+    --border-subpanel: rgba(30, 41, 59, 0.92);
+    --border-gold: #0f172a;
+    --border-emerald: #14532d;
+
+    /* Theme Accents matching Garden TD Brick References */
+    --accent-emerald: #22c55e;
+    --accent-emerald-bright: #4ade80;
+    --accent-emerald-deep: #15803d;
+    --accent-teal: #0f766e;
+    --accent-gold: #facc15;
+    --accent-gold-bright: #fde047;
+    --accent-gold-deep: #b45309;
+    --accent-sky: #38bdf8;
+    --accent-violet: #a855f7;
+    --accent-rose: #ef4444;
+
+    /* Gradients */
+    --grad-brand-pill: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    --grad-world-pill: linear-gradient(180deg, #2dd4bf 0%, #0f766e 100%);
+    --grad-nectar-pill: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+    --grad-play-cta: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    --grad-gacha-header: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+
+    /* Radii */
+    --radius-pill: 12px;
+    --radius-panel: 12px;
+    --radius-modal: 12px;
+    --radius-card: 8px;
+    --radius-btn: 8px;
+    --radius-thumb: 9999px;
+
+    /* Shadows */
+    --shadow-hud: 0 5px 0 #0f172a, 0 10px 22px rgba(2, 6, 23, 0.65);
+    --shadow-pill: 0 3px 0 #0f172a, 0 4px 10px rgba(2, 6, 23, 0.4);
+    --shadow-cta: 0 4px 0 #14532d, inset 0 2px 0 rgba(255, 255, 255, 0.45);
+    --shadow-gold: 0 3px 0 #854d0e, inset 0 2px 0 rgba(254, 249, 195, 0.65);
+    --shadow-stud-frame: 0 6px 0 #0f172a, 0 14px 28px rgba(2, 6, 23, 0.72), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+
+    /* Balanced Tablet / Default UI Scale Tokens */
+    --ui-scale-pill-h: 34px;
+    --ui-scale-icon: 32px;
+    --ui-title: 15px;
+    --ui-card-title: 12px;
+    --ui-body: 11px;
+    --ui-badge: 9.5px;
+    --ui-btn-text: 11.5px;
+    --ui-btn-py: 6px;
+    --ui-btn-px: 12px;
+    --ui-modal-w: min(88vw, 860px);
+    --ui-modal-h: 82dvh;
+    --ui-dock-btn-minw: 58px;
+    --ui-dock-pad-y: 5px;
+    --ui-dock-pad-x: 9px;
+    --ui-dock-icon: 18px;
+    --ui-dock-label: 10px;
+    --ui-play-h: 42px;
+    --ui-play-px: 18px;
+    --ui-play-text: 13px;
+    --ui-jump-size: 46px;
+    --ui-stick-size: 64px;
+    --ui-knob-size: 28px;
+    --ui-arena-top-h: 34px;
+    --ui-arena-chip-h: 30px;
+    --ui-arena-deck-w: min(560px, 78vw);
+    --ui-arena-card-h: 44px;
+    --ui-cinema-sub-size: clamp(14px, 1.8vw, 22px);
+  }
+
+  /* Phone / Compact Landscape & Portrait Mobile Scale */
+  @media (max-width: 960px), (max-height: 520px) {
+    :root {
+      --ui-scale-pill-h: 28px;
+      --ui-scale-icon: 26px;
+      --ui-title: 13px;
+      --ui-card-title: 10.5px;
+      --ui-body: 9.5px;
+      --ui-badge: 8.5px;
+      --ui-btn-text: 10px;
+      --ui-btn-py: 4px;
+      --ui-btn-px: 9px;
+      --ui-modal-w: min(94vw, 680px);
+      --ui-modal-h: 84dvh;
+      --ui-dock-btn-minw: 44px;
+      --ui-dock-pad-y: 3px;
+      --ui-dock-pad-x: 6px;
+      --ui-dock-icon: 15px;
+      --ui-dock-label: 8.5px;
+      --ui-play-h: 34px;
+      --ui-play-px: 12px;
+      --ui-play-text: 10.5px;
+      --ui-jump-size: 38px;
+      --ui-stick-size: 52px;
+      --ui-knob-size: 22px;
+      --ui-arena-top-h: 30px;
+      --ui-arena-chip-h: 26px;
+      --ui-arena-deck-w: min(620px, 94vw);
+      --ui-arena-card-h: 40px;
+      --ui-cinema-sub-size: clamp(13px, 2.2vw, 16px);
+    }
+  }
+
+  /* Desktop / PC Scale (larger crisp targets, readable labels, roomy modals) */
+  @media (min-width: 1024px) and (min-height: 600px) {
+    :root {
+      --ui-scale-pill-h: 42px;
+      --ui-scale-icon: 38px;
+      --ui-title: 19px;
+      --ui-card-title: 14px;
+      --ui-body: 13px;
+      --ui-badge: 11px;
+      --ui-btn-text: 13px;
+      --ui-btn-py: 8px;
+      --ui-btn-px: 15px;
+      --ui-modal-w: min(86vw, 980px);
+      --ui-modal-h: 84dvh;
+      --ui-dock-btn-minw: 78px;
+      --ui-dock-pad-y: 7px;
+      --ui-dock-pad-x: 13px;
+      --ui-dock-icon: 21px;
+      --ui-dock-label: 12px;
+      --ui-play-h: 50px;
+      --ui-play-px: 24px;
+      --ui-play-text: 16px;
+      --ui-jump-size: 54px;
+      --ui-stick-size: 74px;
+      --ui-knob-size: 32px;
+      --ui-arena-top-h: 42px;
+      --ui-arena-chip-h: 36px;
+      --ui-arena-deck-w: min(740px, 74vw);
+      --ui-arena-card-h: 56px;
+      --ui-cinema-sub-size: clamp(18px, 1.55vw, 23px);
+    }
+  }
+
+  html,
+  body,
+  #root {
+    width: 100dvw;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Garden Tower Defense Studded Brick & Ink-Outlined Chrome */
+.gtd-stud-surface {
+  background-color: var(--gtd-stud-base);
+  background-image:
+    radial-gradient(circle at 12px 10px, var(--gtd-stud-hi) 4px, transparent 5px),
+    radial-gradient(circle at 12px 12px, var(--gtd-stud-dot) 6px, transparent 6.5px);
+  background-size: 24px 24px;
+}
+
+.hud-panel,
+.td-panel {
+  background-color: var(--surface-panel);
+  border: 2.5px solid var(--gtd-ink);
+  box-shadow: var(--shadow-hud);
+}
+
+.td-subpanel {
+  background-color: var(--gtd-card-dark);
+  border: 2px solid var(--gtd-ink);
+  box-shadow: 0 3px 0 #090d16;
+}
+
+.td-modal {
+  width: var(--ui-modal-w);
+  max-width: 96vw;
+  max-height: var(--ui-modal-h);
+  background-color: var(--gtd-stud-base);
+  background-image:
+    radial-gradient(circle at 12px 10px, var(--gtd-stud-hi) 4px, transparent 5px),
+    radial-gradient(circle at 12px 12px, var(--gtd-stud-dot) 6px, transparent 6.5px);
+  background-size: 24px 24px;
+  border: 3px solid var(--gtd-ink);
+  box-shadow: var(--shadow-stud-frame);
+}
+
+.td-btn {
+  padding: var(--ui-btn-py) var(--ui-btn-px);
+  font-size: var(--ui-btn-text);
+  font-weight: 900;
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--gtd-ink);
+  box-shadow: 0 2.5px 0 #090d16, inset 0 1.5px 0 rgba(255, 255, 255, 0.28);
+  line-height: 1.18;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.td-btn:active {
+  transform: translateY(1.5px) scale(0.97);
+  box-shadow: 0 1px 0 #090d16;
+}
+
+.gtd-close-btn {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+  border: 2.5px solid var(--gtd-ink);
+  box-shadow: 0 2.5px 0 #7f1d1d, inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+  border-radius: 7px;
+  color: #ffffff;
+  text-shadow: 0 1.5px 0 #450a0a;
+}
+
+.gtd-close-btn:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 #7f1d1d;
+}
+
+.td-icon-28 {
+  width: var(--ui-scale-icon);
+  height: var(--ui-scale-icon);
+  border-radius: var(--radius-btn);
+}
+
+.td-icon-32 {
+  width: calc(var(--ui-scale-icon) + 4px);
+  height: calc(var(--ui-scale-icon) + 4px);
+  border-radius: var(--radius-btn);
+}
+
+/* Responsive Adaptive HUD Controls */
+.hud-top-pill {
+  height: var(--ui-scale-pill-h);
+  font-size: var(--ui-body);
+}
+
+.hud-top-icon {
+  width: var(--ui-scale-pill-h);
+  height: var(--ui-scale-pill-h);
+}
+
+.hud-dock-btn-scaled {
+  min-width: var(--ui-dock-btn-minw);
+  padding: var(--ui-dock-pad-y) var(--ui-dock-pad-x);
+}
+
+.hud-dock-icon-scaled {
+  width: var(--ui-dock-icon);
+  height: var(--ui-dock-icon);
+}
+
+.hud-dock-label-scaled {
+  font-size: var(--ui-dock-label);
+}
+
+.hud-play-scaled {
+  height: var(--ui-play-h);
+  padding-left: var(--ui-play-px);
+  padding-right: var(--ui-play-px);
+  font-size: var(--ui-play-text);
+}
+
+.hud-jump-scaled {
+  width: var(--ui-jump-size);
+  height: var(--ui-jump-size);
+  font-size: var(--ui-badge);
+}
+
+.hud-stick-scaled {
+  width: var(--ui-stick-size);
+  height: var(--ui-stick-size);
+}
+
+.hud-knob-scaled {
+  width: var(--ui-knob-size);
+  height: var(--ui-knob-size);
+}
+
+.arena-top-bar {
+  height: var(--ui-arena-top-h);
+}
+
+.arena-top-chip {
+  height: var(--ui-arena-chip-h);
+  font-size: var(--ui-body);
+}
+
+.arena-deck-dock {
+  width: var(--ui-arena-deck-w);
+  max-width: 96vw;
+}
+
+.arena-deck-card {
+  height: var(--ui-arena-card-h);
+}
+
+.ui-title-text {
+  font-size: var(--ui-title);
+}
+
+.ui-card-title-text {
+  font-size: var(--ui-card-title);
+}
+
+.ui-body-text {
+  font-size: var(--ui-body);
+}
+
+/* Garden TD Chunky Brick HUD Components */
+.hud-pill {
+  background-color: rgba(15, 23, 42, 0.92);
+  border: 2px solid var(--gtd-ink);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-pill), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: var(--text-primary);
+}
+
+.hud-pill-brand {
+  background: var(--grad-brand-pill);
+  border: 2px solid var(--gtd-ink);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 3px 0 #14532d, inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  text-shadow: 0 1.5px 0 #052e16;
+}
+
+.hud-pill-world {
+  background: var(--grad-world-pill);
+  border: 2px solid var(--gtd-ink);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 3px 0 #042f2e, inset 0 2px 0 rgba(255, 255, 255, 0.32);
+  color: #f0fdfa;
+  text-shadow: 0 1.5px 0 #042f2e;
+}
+
+.hud-pill-nectar {
+  background: var(--grad-nectar-pill);
+  border: 2.5px solid var(--gtd-ink);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-gold);
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px #0f172a;
+}
+
+.hud-dock {
+  background-color: var(--gtd-stud-base);
+  background-image:
+    radial-gradient(circle at 12px 10px, var(--gtd-stud-hi) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 12px 12px, var(--gtd-stud-dot) 5.5px, transparent 6px);
+  background-size: 24px 24px;
+  border: 2.5px solid var(--gtd-ink);
+  border-radius: 14px;
+  box-shadow: var(--shadow-hud);
+}
+
+.hud-dock-btn {
+  background-color: rgba(15, 23, 42, 0.88);
+  border: 2px solid var(--gtd-ink);
+  border-radius: 9px;
+  color: var(--text-primary);
+  box-shadow: 0 2px 0 #020617;
+  transition: transform 0.1s ease, background-color 0.12s ease;
+}
+
+.hud-dock-btn:hover {
+  background-color: #1e293b;
+}
+
+.hud-dock-btn:active {
+  transform: translateY(1.5px) scale(0.95);
+  box-shadow: 0 0.5px 0 #020617;
+}
+
+.hud-cta-play {
+  background: var(--grad-play-cta);
+  border: 2.5px solid var(--gtd-ink);
+  border-radius: 12px;
+  box-shadow: var(--shadow-cta);
+  color: #ffffff;
+  text-shadow: 0 2px 0 #052e16;
+}
+
+.hud-cta-play:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #14532d;
+}
+
+.hud-jump-btn {
+  background-color: rgba(15, 23, 42, 0.88);
+  border: 2.5px solid var(--gtd-ink);
+  border-radius: var(--radius-thumb);
+  box-shadow: var(--shadow-pill), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.hud-thumbstick {
+  background-color: rgba(15, 23, 42, 0.55);
+  border: 2.5px solid var(--gtd-ink);
+  border-radius: var(--radius-thumb);
+  box-shadow: inset 0 0 16px rgba(2, 6, 23, 0.5);
+}
+
+.hud-thumbstick-knob {
+  background: radial-gradient(circle at 35% 30%, #86efac 0%, #22c55e 65%, #15803d 100%);
+  border: 2.5px solid var(--gtd-ink);
+  border-radius: var(--radius-thumb);
+  box-shadow: 0 3px 0 #052e16;
+}
+
+@media (max-width: 520px) {
+  .hud-dock {
+    border-radius: 12px;
+  }
+  .hud-dock-btn-scaled {
+    min-width: 40px;
+    padding: 3px 5px;
+  }
+}
+
+/* Gacha Modal & 10x Reveal Grid — Garden Tower Defense Studded Frame Refactor */
+.gacha-overlay {
+  background-color: var(--surface-overlay);
+}
+
+.gacha-modal {
+  width: var(--ui-modal-w);
+  max-width: 94vw;
+  max-height: var(--ui-modal-h);
+  background-color: var(--gtd-stud-base);
+  background-image:
+    radial-gradient(circle at 12px 10px, var(--gtd-stud-hi) 4px, transparent 5px),
+    radial-gradient(circle at 12px 12px, var(--gtd-stud-dot) 6px, transparent 6.5px);
+  background-size: 24px 24px;
+  border: 3px solid var(--gtd-ink);
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-stud-frame);
+}
+
+.gacha-header {
+  background: var(--grad-gacha-header);
+  border-bottom: 2.5px solid var(--gtd-ink);
+  color: #0f172a;
+}
+
+.gacha-odds-bar {
+  background-color: var(--gtd-pit-bg);
+  border-bottom: 2px solid var(--gtd-ink);
+}
+
+.gacha-featured-card {
+  background-color: var(--gtd-card-dark);
+  border: 2.5px solid var(--gtd-ink);
+  border-radius: var(--radius-card);
+  box-shadow: 0 3px 0 #090d16, inset 0 1.5px 0 rgba(255, 255, 255, 0.22);
+}
+
+.gacha-pool-scroll {
+  background-color: var(--gtd-pit-bg);
+  border: 2.5px solid var(--gtd-ink);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.55);
+}
+
+.gacha-pool-card {
+  background-color: var(--gtd-card-dark);
+  border: 2.5px solid var(--gtd-ink);
+  border-radius: var(--radius-btn);
+  box-shadow: 0 3px 0 #090d16, inset 0 2px 0 rgba(255, 255, 255, 0.26);
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.gacha-pool-card:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.gacha-footer {
+  background-color: #cbd5e1;
+  border-top: 2.5px solid var(--gtd-ink);
+}
+
+.gacha-reveal-modal {
+  width: var(--ui-modal-w);
+  max-width: 94vw;
+  max-height: var(--ui-modal-h);
+  background-color: var(--gtd-stud-base);
+  background-image:
+    radial-gradient(circle at 12px 10px, var(--gtd-stud-hi) 4px, transparent 5px),
+    radial-gradient(circle at 12px 12px, var(--gtd-stud-dot) 6px, transparent 6.5px);
+  background-size: 24px 24px;
+  border: 3px solid var(--gtd-ink);
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-stud-frame);
+}
+
+.gacha-reveal-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  gap: 8px;
+}
+
+.gacha-reveal-grid--single {
+  grid-template-columns: minmax(150px, 220px);
+  justify-content: center;
+  align-content: center;
+}
+
+.gacha-reveal-grid--ten {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .gacha-reveal-grid--ten {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+}
+
+.gacha-reveal-card {
+  background-color: var(--gtd-card-dark);
+  border-width: 2.5px;
+  border-style: solid;
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 0 #090d16, inset 0 2px 0 rgba(255, 255, 255, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px;
+  text-align: center;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Borderless Cinematic Movie Subtitles & Gradient Letterbox Scrims */
+.cinema-top-scrim {
+  background: linear-gradient(to bottom, rgba(2, 6, 23, 0.72) 0%, rgba(2, 6, 23, 0.25) 60%, transparent 100%);
+}
+
+.cinema-subtitle-scrim {
+  background: linear-gradient(to top, rgba(2, 6, 23, 0.88) 0%, rgba(2, 6, 23, 0.56) 55%, transparent 100%);
+}
+
+.cinema-subtitle-text {
+  font-size: var(--ui-cinema-sub-size);
+  line-height: 1.42;
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.95),
+    0 0 18px rgba(0, 0, 0, 0.85),
+    1px 1px 0 rgba(2, 6, 23, 0.92),
+    -1px -1px 0 rgba(2, 6, 23, 0.92);
+}
+
+.text-stroke-dark {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px rgba(15, 23, 42, 0.85);
+}
+
+@keyframes subtitleFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-subtitle-in {
+  animation: subtitleFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes revealCardPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.74) translateY(8px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.04) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-reveal-pop {
+  opacity: 0;
+  animation: revealCardPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-reveal-instant {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@keyframes podFloat {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-8px) scale(1.02);
+  }
+}
+
+.animate-pod-float {
+  animation: podFloat 2.2s ease-in-out infinite;
+}
+
+@keyframes podShake {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(-5px, -2px) rotate(-4deg);
+  }
+  50% {
+    transform: translate(5px, 2px) rotate(4deg);
+  }
+  75% {
+    transform: translate(-4px, 1px) rotate(-3deg);
+  }
+}
+
+.animate-pod-shake {
+  animation: podShake 0.22s ease-in-out;
+}
+
+.custom-scroll {
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.38);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
